@@ -35,6 +35,7 @@ import {
   ShieldX,
   PlayCircle,
   Pause,
+  PauseCircle,
   Play,
   Trash2,
   MoreHorizontal,

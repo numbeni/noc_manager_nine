@@ -470,7 +470,7 @@ router.post("/sites/run-check-all", async (req, res) => {
   const sites = await db
     .select()
     .from(sitesTable)
-    .where(eq(sitesTable.enabled, true));
+    .where(and(eq(sitesTable.enabled, true), eq(sitesTable.monitoringPaused, false)));
   if (sites.length === 0) {
     res.json({ queued: true, siteCount: 0, message: "No enabled sites to check" });
     return;

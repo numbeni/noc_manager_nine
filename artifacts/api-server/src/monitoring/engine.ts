@@ -1,5 +1,5 @@
 import { db, sitesTable, checksTable, dnsResolverTestsTable, type Site, type Check, type InsertCheck } from "@workspace/db";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { logger } from "../lib/logger";
 import { logEvent } from "./logger";
 import { checkHttp } from "./http";
@@ -458,7 +458,7 @@ export async function runMonitoringSweep() {
         const nextSites = await db
           .select()
           .from(sitesTable)
-          .where(eq(sitesTable.enabled, true));
+          .where(and(eq(sitesTable.enabled, true), eq(sitesTable.monitoringPaused, false)));
         setNextCycleQueue(
           nextSites.map((s) => ({ id: s.id, name: s.name, host: s.host, url: s.url })),
         );

@@ -28,6 +28,7 @@ import SettingsPage from "@/pages/settings";
 import ProfilePage from "@/pages/profile";
 import UsersPage from "@/pages/users";
 import AuditLogPage from "@/pages/audit-log";
+import GatewaysPage from "@/pages/gateways";
 
 const queryClient = new QueryClient();
 
@@ -78,6 +79,7 @@ function Router() {
         <Route path="/audit-log">
           {isAdmin ? <AuditLogPage /> : <Redirect to="/" />}
         </Route>
+        <Route path="/gateways" component={GatewaysPage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

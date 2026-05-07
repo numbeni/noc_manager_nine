@@ -6,6 +6,7 @@ import {
   BarChart3,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
   Globe,
   LayoutDashboard,
   Plus,
@@ -192,6 +193,7 @@ export function Layout({ children }: LayoutProps) {
     { href: "/logs", label: t("nav.logs"), icon: ScrollText },
     { href: "/console", label: t("nav.console"), icon: TerminalSquare },
     { href: "/dns-performance", label: t("nav.dnsPerformance"), icon: Globe },
+    { href: "/gateways", label: t("nav.gateways"), icon: CreditCard },
     { href: "/settings", label: t("nav.settings"), icon: Settings },
   ];
 

@@ -15,6 +15,7 @@ import usersRouter from "./users";
 import auditRouter from "./audit";
 import notificationsRouter from "./notifications";
 import eventsRouter from "./events";
+import gatewaysRouter from "./gateways";
 
 const router: IRouter = Router();
 
@@ -34,5 +35,6 @@ router.use(usersRouter);
 router.use(auditRouter);
 router.use(notificationsRouter);
 router.use(eventsRouter);
+router.use(gatewaysRouter);
 
 export default router;

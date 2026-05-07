@@ -4,6 +4,7 @@ import { startMonitoringScheduler } from "./monitoring/engine";
 import { loadSitesFromFile } from "./monitoring/sites-loader";
 import { getSettings } from "./services/settings";
 import { sweepStalePresence, cleanupExpiredSessions, autoLogoutStaleUsers } from "./services/auth";
+import { runAllGatewayChecks } from "./monitoring/gateway-check";
 
 const rawPort = process.env["PORT"];
 
@@ -42,6 +43,20 @@ app.listen(port, async (err) => {
     "Monitor interval resolved",
   );
   startMonitoringScheduler(settings.monitorIntervalMs);
+
+  // Run gateway health checks on startup (with delay so app is fully ready)
+  setTimeout(() => {
+    runAllGatewayChecks().catch((err) =>
+      logger.warn({ err }, "Initial gateway check sweep failed"),
+    );
+  }, 15_000);
+
+  // Gateway checks every 12 hours
+  setInterval(() => {
+    runAllGatewayChecks().catch((err) =>
+      logger.warn({ err }, "Scheduled gateway check sweep failed"),
+    );
+  }, 12 * 60 * 60 * 1000);
 
   // Sweep stale presence every 60s (marks users offline after 5 min of no heartbeat)
   setInterval(() => {

@@ -927,18 +927,28 @@ export default function Dashboard() {
                         className={cn(
                           "rounded-xl border-2 p-3 cursor-pointer transition-all duration-150",
                           "hover:scale-[1.03] hover:shadow-md active:scale-[0.98]",
-                          GRID_STATUS_COLORS[site.overallStatus],
+                          (site as any).monitoringPaused
+                            ? "border-border/40 bg-muted/20 dark:bg-muted/10 opacity-60 grayscale-[0.7]"
+                            : GRID_STATUS_COLORS[site.overallStatus],
                         )}
                       >
                         <div className="flex items-center gap-1.5 mb-2">
-                          <span
-                            className={cn(
-                              "h-2 w-2 rounded-full flex-shrink-0",
-                              GRID_STATUS_DOT[site.overallStatus],
-                              site.overallStatus === "up" && "animate-pulse",
-                            )}
-                          />
-                          <StatusBadge status={site.overallStatus} />
+                          {(site as any).monitoringPaused ? (
+                            <PauseCircle className="h-3 w-3 flex-shrink-0 text-muted-foreground" />
+                          ) : (
+                            <span
+                              className={cn(
+                                "h-2 w-2 rounded-full flex-shrink-0",
+                                GRID_STATUS_DOT[site.overallStatus],
+                                site.overallStatus === "up" && "animate-pulse",
+                              )}
+                            />
+                          )}
+                          {(site as any).monitoringPaused ? (
+                            <span className="text-xs text-muted-foreground font-medium">{t("dash.sitePausedLabel") || "Paused"}</span>
+                          ) : (
+                            <StatusBadge status={site.overallStatus} />
+                          )}
                         </div>
                         <div className="text-sm font-semibold truncate leading-tight" title={site.name}>
                           {site.name}
@@ -1006,7 +1016,7 @@ export default function Dashboard() {
                       </ContextMenuItem>
                       <ContextMenuItem
                         onClick={() => handleAddToQueue(site.id, site.name)}
-                        disabled={Boolean(monitorStatus?.paused)}
+                        disabled={Boolean(monitorStatus?.paused) || Boolean((site as any).monitoringPaused)}
                       >
                         <ListPlus className="h-4 w-4 mr-2 text-primary" />
                         {t("ctx.site.addToQueue") || "Add to monitoring queue"}
@@ -1068,7 +1078,10 @@ export default function Dashboard() {
                     <ContextMenu key={site.id}>
                       <ContextMenuTrigger asChild>
                         <TableRow
-                          className="cursor-pointer hover:bg-muted/50 transition-colors"
+                          className={cn(
+                            "cursor-pointer hover:bg-muted/50 transition-colors",
+                            (site as any).monitoringPaused && "opacity-50 grayscale-[0.6]",
+                          )}
                           onClick={() => setLocation(`/sites/${site.id}`)}
                         >
                           <TableCell onClick={(e) => e.stopPropagation()}>
@@ -1185,7 +1198,7 @@ export default function Dashboard() {
                         </ContextMenuItem>
                         <ContextMenuItem
                           onClick={() => handleAddToQueue(site.id, site.name)}
-                          disabled={Boolean(monitorStatus?.paused)}
+                          disabled={Boolean(monitorStatus?.paused) || Boolean((site as any).monitoringPaused)}
                         >
                           <ListPlus className="h-4 w-4 mr-2 text-primary" />
                           {t("ctx.site.addToQueue") || "Add to monitoring queue"}

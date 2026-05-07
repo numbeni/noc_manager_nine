@@ -319,6 +319,9 @@ export function MonitoringQueue() {
 
   const isActivelyChecking = Boolean(liveState?.currentSiteId);
   const isPaused = Boolean(monitorStatus?.paused);
+  const hasManualWaiting = sortedItems.some(
+    (item) => item.source === "manual" && item.state === "waiting",
+  );
 
   // Cast to access fields added in this session (typegen already ran, but guard for safety)
   const snap = queue as (MonitoringQueueSnapshot & {
@@ -419,11 +422,28 @@ export function MonitoringQueue() {
               </div>
             )}
             {!isCompleted && (
-              <div className="flex items-center gap-2 mb-2 px-1">
+              <div className="flex items-center justify-between gap-2 mb-2 px-1">
                 <span className="text-xs font-semibold text-primary uppercase tracking-wide flex items-center gap-1">
                   <Loader2 className="h-3 w-3 animate-spin" />
                   {t("queue.currentCycle")}
                 </span>
+                {hasManualWaiting && !isActivelyChecking && !isPaused && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-6 px-2 text-xs gap-1"
+                    disabled={runNextCyclePending}
+                    onClick={handleRunNextCycle}
+                    title={t("queue.runCurrentCycle")}
+                  >
+                    {runNextCyclePending ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <PlayCircle className="h-3 w-3" />
+                    )}
+                    {t("queue.runCurrentCycle")}
+                  </Button>
+                )}
               </div>
             )}
             <div className="max-h-[280px] overflow-y-auto rounded-md border border-border">

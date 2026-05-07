@@ -958,11 +958,15 @@ const en: Dict = {
   "dash.sitesFullscreen": "Fullscreen",
   "dash.sitesExitFullscreen": "Exit Fullscreen",
 
-  // Queue — run next cycle
+  // Queue — run next / current cycle
   "queue.runNextCycle": "Run Next Cycle Now",
   "queue.runNextCycleRunning": "Triggering…",
   "queue.runNextCycleTriggered": "Monitoring cycle triggered",
   "queue.runNextCycleError": "Could not trigger cycle",
+  "queue.runCurrentCycle": "Run Now",
+
+  // Sites — paused label
+  "dash.sitePausedLabel": "Paused",
 
   // Critical Summary Popup (post-login)
   "critical.title": "Critical Events — Last Hour",
@@ -1825,6 +1829,8 @@ const fa: Dict = {
   "queue.runNextCycleRunning": "در حال اجرا…",
   "queue.runNextCycleTriggered": "چرخه مانیتورینگ شروع شد",
   "queue.runNextCycleError": "خطا در اجرای چرخه",
+  "queue.runCurrentCycle": "اجرا کن",
+  "dash.sitePausedLabel": "متوقف",
   "nav.profile": "پروفایل",
   "nav.users": "کاربران",
   "nav.auditLog": "لاگ حسابرسی",

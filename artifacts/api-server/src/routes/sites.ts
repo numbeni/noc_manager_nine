@@ -28,6 +28,7 @@ import {
   clearQueue,
 } from "../monitoring/queue-state";
 import { auditFromRequest } from "../services/audit";
+import { requireAuth } from "../middlewares/auth";
 
 const router: IRouter = Router();
 
@@ -960,7 +961,7 @@ router.post("/sites/:id/run-check", async (req, res) => {
 // PATCH /sites/:id/resume  — resume monitoring for a single site
 // ---------------------------------------------------------------------------
 
-router.patch("/sites/:id/pause", async (req, res) => {
+router.patch("/sites/:id/pause", requireAuth, async (req, res) => {
   const id = Number(req.params["id"]);
   if (!Number.isFinite(id)) {
     res.status(400).json({ error: "Invalid id" });
@@ -1003,7 +1004,7 @@ router.patch("/sites/:id/pause", async (req, res) => {
   res.json({ success: true, siteId: id, monitoringPaused: true });
 });
 
-router.patch("/sites/:id/resume", async (req, res) => {
+router.patch("/sites/:id/resume", requireAuth, async (req, res) => {
   const id = Number(req.params["id"]);
   if (!Number.isFinite(id)) {
     res.status(400).json({ error: "Invalid id" });
@@ -1049,7 +1050,7 @@ router.patch("/sites/:id/resume", async (req, res) => {
 // Bulk pause / resume
 // ---------------------------------------------------------------------------
 
-router.post("/sites/bulk-pause", async (req, res) => {
+router.post("/sites/bulk-pause", requireAuth, async (req, res) => {
   const raw = req.body?.ids;
   if (!Array.isArray(raw) || raw.length === 0) {
     res.status(400).json({ error: "ids must be a non-empty array" });
@@ -1074,7 +1075,7 @@ router.post("/sites/bulk-pause", async (req, res) => {
   res.json({ success: true, paused: ids.length });
 });
 
-router.post("/sites/bulk-resume", async (req, res) => {
+router.post("/sites/bulk-resume", requireAuth, async (req, res) => {
   const raw = req.body?.ids;
   if (!Array.isArray(raw) || raw.length === 0) {
     res.status(400).json({ error: "ids must be a non-empty array" });

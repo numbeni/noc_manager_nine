@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { db, incidentsTable, sitesTable, checksTable, incidentNotesTable } from "@workspace/db";
 import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
 import { auditFromRequest } from "../services/audit";
+import { requireAuth } from "../middlewares/auth";
 
 const router: IRouter = Router();
 
@@ -135,7 +136,7 @@ router.get("/incidents/:id", async (req, res) => {
   });
 });
 
-router.post("/incidents/:id/acknowledge", async (req, res) => {
+router.post("/incidents/:id/acknowledge", requireAuth, async (req, res) => {
   const id = Number(req.params["id"]);
   if (!Number.isFinite(id)) {
     res.status(400).json({ error: "Invalid id" });
@@ -160,12 +161,14 @@ router.post("/incidents/:id/acknowledge", async (req, res) => {
     action: "acknowledge_incident",
     resource: "incident",
     resourceId: String(id),
+    entityName: rows[0].site.name,
+    siteId: rows[0].incident.siteId,
     details: { siteName: rows[0].site.name, status: rows[0].incident.status },
   });
   res.json(serializeIncident(rows[0].incident, rows[0].site));
 });
 
-router.post("/incidents/:id/resolve", async (req, res) => {
+router.post("/incidents/:id/resolve", requireAuth, async (req, res) => {
   const id = Number(req.params["id"]);
   if (!Number.isFinite(id)) {
     res.status(400).json({ error: "Invalid id" });
@@ -176,7 +179,7 @@ router.post("/incidents/:id/resolve", async (req, res) => {
       ? req.body.resolvedReason.trim().slice(0, 500)
       : "";
   const resolvedReason = reasonInput || "Manually resolved by operator";
-  const resolvedBy = "operator";
+  const resolvedBy = req.user?.username ?? "operator";
   const now = new Date();
   await db
     .update(incidentsTable)
@@ -202,6 +205,8 @@ router.post("/incidents/:id/resolve", async (req, res) => {
     action: "resolve_incident",
     resource: "incident",
     resourceId: String(id),
+    entityName: rows[0].site.name,
+    siteId: rows[0].incident.siteId,
     details: { siteName: rows[0].site.name, resolvedReason },
   });
   res.json(serializeIncident(rows[0].incident, rows[0].site));
@@ -231,16 +236,28 @@ router.get("/incidents/:id/notes", async (req, res) => {
   );
 });
 
-router.post("/incidents/:id/notes", async (req, res) => {
+router.post("/incidents/:id/notes", requireAuth, async (req, res) => {
   const id = Number(req.params["id"]);
   if (!Number.isFinite(id)) {
     res.status(400).json({ error: "Invalid id" });
     return;
   }
   const note = String(req.body?.note ?? "").trim();
-  const author = String(req.body?.author ?? "Operator").trim() || "Operator";
+  // Use authenticated user as author; fall back to body-provided author for backwards compat
+  const author = req.user?.username ?? (String(req.body?.author ?? "Operator").trim() || "Operator");
   if (!note) {
     res.status(400).json({ error: "note is required" });
+    return;
+  }
+  // Fetch the incident to get siteId + site name for audit
+  const incidentRows = await db
+    .select({ incident: incidentsTable, site: sitesTable })
+    .from(incidentsTable)
+    .innerJoin(sitesTable, eq(sitesTable.id, incidentsTable.siteId))
+    .where(eq(incidentsTable.id, id))
+    .limit(1);
+  if (!incidentRows[0]) {
+    res.status(404).json({ error: "Incident not found" });
     return;
   }
   const [row] = await db
@@ -261,6 +278,8 @@ router.post("/incidents/:id/notes", async (req, res) => {
     action: "add_incident_note",
     resource: "incident",
     resourceId: String(id),
+    entityName: incidentRows[0].site.name,
+    siteId: incidentRows[0].incident.siteId,
     details: { author, noteLength: note.length },
   });
   res.status(201).json({

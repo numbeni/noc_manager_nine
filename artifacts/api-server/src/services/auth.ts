@@ -31,8 +31,11 @@ export interface AuthUser {
 const SALT_ROUNDS = 12;
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-/** Mark user offline if not seen for 2 minutes */
-const OFFLINE_AFTER_MS = 2 * 60 * 1000;
+/** Mark user offline if not seen for 5 minutes */
+const OFFLINE_AFTER_MS = 5 * 60 * 1000;
+
+/** Auto-logout users who have been offline for 1 hour */
+const AUTO_LOGOUT_AFTER_MS = 60 * 60 * 1000;
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, SALT_ROUNDS);
@@ -236,6 +239,34 @@ export async function sweepStalePresence(): Promise<void> {
       lt(usersTable.lastSeenAt, cutoff),
     ),
   );
+}
+
+/**
+ * Auto-logout sweep: delete sessions for users whose lastSeenAt is older than
+ * AUTO_LOGOUT_AFTER_MS (1 hour). This ensures inactive users are fully
+ * signed out rather than just marked offline.
+ */
+export async function autoLogoutStaleUsers(): Promise<void> {
+  const cutoff = new Date(Date.now() - AUTO_LOGOUT_AFTER_MS);
+  // Find users who haven't been seen in over 1 hour
+  const staleUsers = await db
+    .select({ id: usersTable.id })
+    .from(usersTable)
+    .where(
+      and(
+        eq(usersTable.status, "active"),
+        lt(usersTable.lastSeenAt, cutoff),
+      ),
+    );
+  if (staleUsers.length === 0) return;
+  const staleIds = staleUsers.map((u) => u.id);
+  // Delete their sessions (effectively logs them out)
+  for (const userId of staleIds) {
+    await db.delete(sessionsTable).where(eq(sessionsTable.userId, userId));
+    await db.update(usersTable)
+      .set({ presenceStatus: "offline", updatedAt: new Date() })
+      .where(eq(usersTable.id, userId));
+  }
 }
 
 function mapUser(user: {

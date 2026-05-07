@@ -85,6 +85,11 @@ export default function UsersPage() {
 
   useEffect(() => { loadUsers(); }, [loadUsers]);
 
+  useEffect(() => {
+    const id = setInterval(() => { loadUsers(); }, 10_000);
+    return () => clearInterval(id);
+  }, [loadUsers]);
+
   if (!isPrivileged) {
     return (
       <div className="p-6">

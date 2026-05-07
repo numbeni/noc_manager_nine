@@ -801,7 +801,7 @@ export default function Dashboard() {
 
       <SectionHeading>{t("dash.sectionSites")}</SectionHeading>
 
-      <Card className={cn(sitesFullscreen && "fixed inset-0 z-50 rounded-none overflow-y-auto")}>
+      <Card className={cn(sitesFullscreen && "fixed top-10 inset-x-0 bottom-0 z-40 rounded-none overflow-y-auto")}>
         <CardHeader className="flex flex-row items-start justify-between gap-2">
           <div>
             <CardTitle>{t("dash.monitoredSites")}</CardTitle>

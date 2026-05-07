@@ -225,6 +225,7 @@ export function MonitoringQueue() {
   const { t } = useT();
   const { toast } = useToast();
   const [runNextCyclePending, setRunNextCyclePending] = useState(false);
+  const [runManualPending, setRunManualPending] = useState(false);
 
   async function handleRunNextCycle() {
     setRunNextCyclePending(true);
@@ -242,6 +243,25 @@ export function MonitoringQueue() {
       toast({ title: t("queue.runNextCycleError"), variant: "destructive" });
     } finally {
       setRunNextCyclePending(false);
+    }
+  }
+
+  async function handleRunManualQueue() {
+    setRunManualPending(true);
+    try {
+      const res = await fetch("/api/monitor/run-manual-queue", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (res.ok) {
+        toast({ title: t("queue.runNextCycleTriggered") });
+      } else {
+        toast({ title: t("queue.runNextCycleError"), variant: "destructive" });
+      }
+    } catch {
+      toast({ title: t("queue.runNextCycleError"), variant: "destructive" });
+    } finally {
+      setRunManualPending(false);
     }
   }
 
@@ -432,11 +452,11 @@ export function MonitoringQueue() {
                     size="sm"
                     variant="outline"
                     className="h-6 px-2 text-xs gap-1"
-                    disabled={runNextCyclePending}
-                    onClick={handleRunNextCycle}
+                    disabled={runManualPending}
+                    onClick={handleRunManualQueue}
                     title={t("queue.runCurrentCycle")}
                   >
-                    {runNextCyclePending ? (
+                    {runManualPending ? (
                       <Loader2 className="h-3 w-3 animate-spin" />
                     ) : (
                       <PlayCircle className="h-3 w-3" />

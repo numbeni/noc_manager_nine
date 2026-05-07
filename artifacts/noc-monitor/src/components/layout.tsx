@@ -29,6 +29,8 @@ import {
   WifiOff,
   Pause,
   Play,
+  PanelLeft,
+  PanelRight,
 } from "lucide-react";
 import { NotificationButton } from "@/components/notification-button";
 import { cn } from "@/lib/utils";
@@ -395,7 +397,24 @@ export function Layout({ children }: LayoutProps) {
         <HelpModal open={isHelpOpen} onClose={handleHelpClose} />
 
         {/* Top bar */}
-        <div className="h-10 flex-shrink-0 border-b border-border/50 bg-background/80 backdrop-blur-sm flex items-center px-3">
+        <div className="h-10 flex-shrink-0 border-b border-border/50 bg-background/80 backdrop-blur-sm flex items-center px-3 relative z-50">
+          {/* Sidebar toggle */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => setCollapsed((c) => !c)}
+                aria-label={collapseLabel}
+                className="flex items-center justify-center h-7 w-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors me-1"
+              >
+                {collapsed
+                  ? (dir === "rtl" ? <PanelRight className="h-4 w-4" /> : <PanelLeft className="h-4 w-4" />)
+                  : (dir === "rtl" ? <PanelLeft className="h-4 w-4" /> : <PanelRight className="h-4 w-4" />)}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">{collapseLabel}</TooltipContent>
+          </Tooltip>
+
           {/* Left spacer */}
           <div className="flex-1" />
 

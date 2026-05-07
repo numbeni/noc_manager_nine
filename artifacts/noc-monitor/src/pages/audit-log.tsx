@@ -239,7 +239,7 @@ export default function AuditLogPage() {
                 <SelectTrigger className="h-8 text-sm">
                   <SelectValue placeholder={t("audit.filterSitePlaceholder")} />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent position="popper" sideOffset={4} className="max-h-60 overflow-y-auto">
                   <SelectItem value="_all">{t("audit.filterSitePlaceholder")}</SelectItem>
                   {sites.map((s) => (
                     <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
@@ -254,7 +254,7 @@ export default function AuditLogPage() {
                 <SelectTrigger className="h-8 text-sm">
                   <SelectValue placeholder={t("audit.filterAll")} />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent position="popper" sideOffset={4} className="max-h-60 overflow-y-auto">
                   <SelectItem value="_all">{t("audit.filterAll")}</SelectItem>
                   {ACTION_OPTIONS.filter(Boolean).map((a) => (
                     <SelectItem key={a} value={a}>
@@ -271,7 +271,7 @@ export default function AuditLogPage() {
                 <SelectTrigger className="h-8 text-sm">
                   <SelectValue placeholder={t("audit.filterAll")} />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent position="popper" sideOffset={4} className="max-h-60 overflow-y-auto">
                   <SelectItem value="_all">{t("audit.filterAll")}</SelectItem>
                   <SelectItem value="success">{t("audit.resultSuccess")}</SelectItem>
                   <SelectItem value="failure">{t("audit.resultFailure")}</SelectItem>

@@ -197,7 +197,7 @@ export function Layout({ children }: LayoutProps) {
     { href: "/settings", label: t("nav.settings"), icon: Settings },
   ];
 
-  if (user?.role === "admin" || user?.role === "founder") {
+  if (user?.role === "admin" || user?.role === "founder" || user?.role === "operator") {
     navItems.push({ href: "/users", label: t("nav.users"), icon: Users });
   }
   if (user?.role === "admin" || user?.role === "founder" || user?.role === "operator") {
@@ -248,29 +248,12 @@ export function Layout({ children }: LayoutProps) {
               </TooltipContent>
             </Tooltip>
           ) : (
-            <>
-              <Link href="/" className="flex items-center gap-2 min-w-0 cursor-pointer group">
-                <Activity className="h-6 w-6 text-primary flex-shrink-0 group-hover:text-primary/80 transition-colors" />
-                <span className="font-bold tracking-tight text-sidebar-foreground truncate group-hover:text-sidebar-foreground/80 transition-colors">
-                  {t("brand.title")}
-                </span>
-              </Link>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={() => setCollapsed(true)}
-                    aria-label={collapseLabel}
-                    className="flex items-center justify-center h-7 w-7 rounded-md hover:bg-sidebar-accent/60 text-muted-foreground hover:text-sidebar-foreground transition-colors"
-                  >
-                    <ToggleIcon className="h-4 w-4" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side={dir === "rtl" ? "left" : "right"}>
-                  {collapseLabel}
-                </TooltipContent>
-              </Tooltip>
-            </>
+            <Link href="/" className="flex items-center gap-2 min-w-0 cursor-pointer group">
+              <Activity className="h-6 w-6 text-primary flex-shrink-0 group-hover:text-primary/80 transition-colors" />
+              <span className="font-bold tracking-tight text-sidebar-foreground truncate group-hover:text-sidebar-foreground/80 transition-colors">
+                {t("brand.title")}
+              </span>
+            </Link>
           )}
         </div>
 

@@ -18,7 +18,7 @@ import {
   useRunSiteCurlCheck,
   useUpdateSite,
 } from "@workspace/api-client-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import {
   Activity,
   AlertCircle,
@@ -26,6 +26,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock,
+  CreditCard,
   Globe,
   MoreVertical,
   Play,
@@ -60,6 +61,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { StatusBadge } from "@/components/status-badge";
 import { useT } from "@/i18n/LanguageProvider";
+import { cn } from "@/lib/utils";
 
 export default function SiteDetail() {
   const params = useParams();
@@ -1225,10 +1227,69 @@ export default function SiteDetail() {
                   )}
                 </CardContent>
               </Card>
+
+              <LinkedGatewaysCard siteId={id} t={t} />
             </>
           )}
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+function LinkedGatewaysCard({ siteId, t }: { siteId: number; t: (k: string) => string }) {
+  const { data, isLoading } = useQuery({
+    queryKey: ["site-gateways", siteId],
+    queryFn: async () => {
+      const res = await fetch(`/api/sites/${siteId}/gateways`, { credentials: "include" });
+      if (!res.ok) return [];
+      return res.json() as Promise<Array<{ id: number; name: string; provider: string; status: string; lastCheckedAt: string | null }>>;
+    },
+    enabled: !!siteId,
+    refetchInterval: 30000,
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <CreditCard className="h-5 w-5" /> {t("site.diag.gateways.title")}
+        </CardTitle>
+        <CardDescription>{t("site.diag.gateways.subtitle")}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {isLoading ? (
+          <div className="space-y-2">
+            {[1, 2].map((i) => <Skeleton key={i} className="h-10 w-full" />)}
+          </div>
+        ) : !data || data.length === 0 ? (
+          <div className="text-sm text-muted-foreground">{t("site.diag.gateways.empty")}</div>
+        ) : (
+          <div className="space-y-2">
+            {data.map((gw) => (
+              <div key={gw.id} className="flex items-center justify-between p-2 rounded-md border">
+                <div className="min-w-0">
+                  <div className="text-sm font-medium truncate">{gw.name}</div>
+                  <div className="text-xs text-muted-foreground">{gw.provider}</div>
+                </div>
+                <div className="flex items-center gap-3 flex-shrink-0">
+                  <span className={cn(
+                    "text-xs font-medium",
+                    gw.status === "up" ? "text-green-500" : gw.status === "degraded" ? "text-yellow-500" : gw.status === "down" ? "text-red-500" : "text-muted-foreground",
+                  )}>
+                    {gw.status.toUpperCase()}
+                  </span>
+                  {gw.lastCheckedAt && (
+                    <span className="text-xs text-muted-foreground hidden sm:block" dir="ltr">
+                      {formatDistanceToNow(new Date(gw.lastCheckedAt), { addSuffix: true })}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

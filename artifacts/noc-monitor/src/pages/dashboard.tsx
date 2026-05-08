@@ -669,35 +669,33 @@ export default function Dashboard() {
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
         <Card className="transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:hover:shadow-black/30">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-medium text-muted-foreground">{t("dash.totalSites")}</span>
               <Globe className="h-3.5 w-3.5 text-muted-foreground/60" />
             </div>
-            <div className="text-2xl font-bold">{isLoadingSummary ? <Skeleton className="h-7 w-16" /> : summary?.totalSites ?? 0}</div>
-            <div className="text-xs text-muted-foreground mt-1 flex gap-2">
-              <span className="text-success">{summary?.upCount ?? 0} {t("dash.up")}</span>
-              <span className="text-destructive">{summary?.downCount ?? 0} {t("dash.down")}</span>
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <span className="text-2xl font-bold">{isLoadingSummary ? <Skeleton className="h-7 w-16" /> : summary?.totalSites ?? 0}</span>
+              <span className="text-xs text-success">{summary?.upCount ?? 0} {t("dash.up")}</span>
+              <span className="text-xs text-destructive">{summary?.downCount ?? 0} {t("dash.down")}</span>
             </div>
           </CardContent>
         </Card>
         <Card className="transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:hover:shadow-black/30">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-medium text-muted-foreground">{t("dash.avgUptime24h")}</span>
               <Activity className="h-3.5 w-3.5 text-muted-foreground/60" />
             </div>
             <div className="text-2xl font-bold">{isLoadingSummary ? <Skeleton className="h-7 w-24" /> : `${summary?.avgUptime24h?.toFixed(2) ?? "0.00"}%`}</div>
-            <div className="text-xs text-muted-foreground mt-1">&nbsp;</div>
           </CardContent>
         </Card>
         <Card className="transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:hover:shadow-black/30">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-medium text-muted-foreground">{t("dash.avgResponse")}</span>
               <Clock className="h-3.5 w-3.5 text-muted-foreground/60" />
             </div>
             <div className="text-2xl font-bold">{isLoadingSummary ? <Skeleton className="h-7 w-20" /> : `${Math.round(summary?.avgResponseTimeMs ?? 0)}ms`}</div>
-            <div className="text-xs text-muted-foreground mt-1">&nbsp;</div>
           </CardContent>
         </Card>
         <Link href={openIncidents > 0 ? "/incidents?status=open" : "/incidents"} className="block">
@@ -706,16 +704,18 @@ export default function Dashboard() {
             openIncidents > 0 ? "border-destructive/50 bg-destructive/5 hover:bg-destructive/10" : "hover:bg-muted/30",
           )}>
             <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center justify-between mb-1.5">
                 <span className="text-xs font-medium text-muted-foreground">{t("dash.openIncidents")}</span>
                 <AlertTriangle className={openIncidents > 0 ? "h-3.5 w-3.5 text-destructive" : "h-3.5 w-3.5 text-muted-foreground/60"} />
               </div>
-              <div className={openIncidents > 0 ? "text-2xl font-bold text-destructive" : "text-2xl font-bold"}>
-                {isLoadingSummary ? <Skeleton className="h-7 w-16" /> : openIncidents}
+              <div className="flex items-baseline gap-2">
+                <span className={openIncidents > 0 ? "text-2xl font-bold text-destructive" : "text-2xl font-bold"}>
+                  {isLoadingSummary ? <Skeleton className="h-7 w-16" /> : openIncidents}
+                </span>
+                {summary?.criticalIncidents ? (
+                  <span className="text-xs text-destructive">{summary.criticalIncidents} {t("dash.criticalSuffix")}</span>
+                ) : null}
               </div>
-              {summary?.criticalIncidents ? (
-                <p className="text-xs text-destructive mt-1">{summary.criticalIncidents} {t("dash.criticalSuffix")}</p>
-              ) : <div className="text-xs mt-1">&nbsp;</div>}
             </CardContent>
           </Card>
         </Link>
@@ -777,24 +777,86 @@ export default function Dashboard() {
               )}
             </div>
 
-            {/* Expiring / expired details */}
-            {summary?.sslExpiringSoon && summary.sslExpiringSoon.length > 0 && (
-              <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 mt-2 pt-3 border-t border-border/50">
-                {summary.sslExpiringSoon.map((ssl) => (
-                  <Link key={ssl.siteId} href={`/sites/${ssl.siteId}`}>
-                    <div className="flex items-center justify-between p-2 rounded border bg-background hover:bg-muted/50 cursor-pointer transition-colors">
-                      <div className="truncate pr-2">
-                        <div className="text-sm font-medium truncate">{ssl.name}</div>
-                        <div className="text-xs text-muted-foreground truncate">{ssl.host}</div>
+            {/* Expiring / expired / invalid details */}
+            {(() => {
+              const expiringSoon = (summary?.sslExpiringSoon ?? []).filter(s => s.daysRemaining > 0);
+              const expiredFromSummary = (summary?.sslExpiringSoon ?? []).filter(s => s.daysRemaining <= 0);
+              const expiredFromSites = sortedSites.filter(s => s.sslStatus === "expired" && !expiredFromSummary.find(e => e.siteId === s.id));
+              const invalidSites = sortedSites.filter(s => s.sslStatus && !["valid", "expiring_soon", "expired"].includes(s.sslStatus));
+              const hasDetails = expiringSoon.length > 0 || expiredFromSummary.length > 0 || expiredFromSites.length > 0 || invalidSites.length > 0;
+              if (!hasDetails) return null;
+              return (
+                <div className="mt-2 pt-3 border-t border-border/50 space-y-3">
+                  {expiringSoon.length > 0 && (
+                    <div>
+                      <div className="text-xs font-semibold text-warning mb-2">{t("dash.sslExpiringSection")}</div>
+                      <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                        {expiringSoon.map((ssl) => (
+                          <Link key={ssl.siteId} href={`/sites/${ssl.siteId}`}>
+                            <div className="flex items-center justify-between p-2 rounded border bg-background hover:bg-muted/50 cursor-pointer transition-colors">
+                              <div className="truncate pr-2">
+                                <div className="text-sm font-medium truncate">{ssl.name}</div>
+                                <div className="text-xs text-muted-foreground truncate">{ssl.host}</div>
+                              </div>
+                              <Badge variant="outline" className={ssl.daysRemaining < 7 ? "text-destructive border-destructive" : "text-warning border-warning"}>
+                                {ssl.daysRemaining} {t("dash.daysSuffix")}
+                              </Badge>
+                            </div>
+                          </Link>
+                        ))}
                       </div>
-                      <Badge variant="outline" className={ssl.daysRemaining < 7 ? "text-destructive border-destructive" : "text-warning border-warning"}>
-                        {ssl.daysRemaining} {t("dash.daysSuffix")}
-                      </Badge>
                     </div>
-                  </Link>
-                ))}
-              </div>
-            )}
+                  )}
+                  {(expiredFromSummary.length > 0 || expiredFromSites.length > 0) && (
+                    <div>
+                      <div className="text-xs font-semibold text-destructive mb-2">{t("dash.sslExpiredSection")}</div>
+                      <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                        {expiredFromSummary.map((ssl) => (
+                          <Link key={ssl.siteId} href={`/sites/${ssl.siteId}`}>
+                            <div className="flex items-center justify-between p-2 rounded border border-destructive/30 bg-background hover:bg-muted/50 cursor-pointer transition-colors">
+                              <div className="truncate pr-2">
+                                <div className="text-sm font-medium truncate">{ssl.name}</div>
+                                <div className="text-xs text-muted-foreground truncate">{ssl.host}</div>
+                              </div>
+                              <Badge variant="outline" className="text-destructive border-destructive">{t("dash.sslExpiredBadge")}</Badge>
+                            </div>
+                          </Link>
+                        ))}
+                        {expiredFromSites.map((s) => (
+                          <Link key={s.id} href={`/sites/${s.id}`}>
+                            <div className="flex items-center justify-between p-2 rounded border border-destructive/30 bg-background hover:bg-muted/50 cursor-pointer transition-colors">
+                              <div className="truncate pr-2">
+                                <div className="text-sm font-medium truncate">{s.name}</div>
+                                <div className="text-xs text-muted-foreground truncate">{s.host}</div>
+                              </div>
+                              <Badge variant="outline" className="text-destructive border-destructive">{t("dash.sslExpiredBadge")}</Badge>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {invalidSites.length > 0 && (
+                    <div>
+                      <div className="text-xs font-semibold text-orange-600 dark:text-orange-400 mb-2">{t("dash.sslInvalidSection")}</div>
+                      <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                        {invalidSites.map((s) => (
+                          <Link key={s.id} href={`/sites/${s.id}`}>
+                            <div className="flex items-center justify-between p-2 rounded border border-orange-500/30 bg-background hover:bg-muted/50 cursor-pointer transition-colors">
+                              <div className="truncate pr-2">
+                                <div className="text-sm font-medium truncate">{s.name}</div>
+                                <div className="text-xs text-muted-foreground truncate">{s.host}</div>
+                              </div>
+                              <Badge variant="outline" className="text-orange-600 dark:text-orange-400 border-orange-500/50">{t("dash.sslInvalidBadge")}</Badge>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </CardContent>
         </Card>
       )}
@@ -932,22 +994,29 @@ export default function Dashboard() {
                             : GRID_STATUS_COLORS[site.overallStatus],
                         )}
                       >
-                        <div className="flex items-center gap-1.5 mb-2">
-                          {(site as any).monitoringPaused ? (
-                            <PauseCircle className="h-3 w-3 flex-shrink-0 text-muted-foreground" />
-                          ) : (
-                            <span
-                              className={cn(
-                                "h-2 w-2 rounded-full flex-shrink-0",
-                                GRID_STATUS_DOT[site.overallStatus],
-                                site.overallStatus === "up" && "animate-pulse",
-                              )}
-                            />
-                          )}
-                          {(site as any).monitoringPaused ? (
-                            <span className="text-xs text-muted-foreground font-medium">{t("dash.sitePausedLabel") || "Paused"}</span>
-                          ) : (
-                            <StatusBadge status={site.overallStatus} />
+                        <div className="flex items-center justify-between gap-1 mb-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            {(site as any).monitoringPaused ? (
+                              <PauseCircle className="h-3 w-3 flex-shrink-0 text-muted-foreground" />
+                            ) : (
+                              <span
+                                className={cn(
+                                  "h-2 w-2 rounded-full flex-shrink-0",
+                                  GRID_STATUS_DOT[site.overallStatus],
+                                  site.overallStatus === "up" && "animate-pulse",
+                                )}
+                              />
+                            )}
+                            {(site as any).monitoringPaused ? (
+                              <span className="text-xs text-muted-foreground font-medium">{t("dash.sitePausedLabel") || "Paused"}</span>
+                            ) : (
+                              <StatusBadge status={site.overallStatus} />
+                            )}
+                          </div>
+                          {site.responseTimeMs != null && (
+                            <span className="text-xs font-mono text-muted-foreground flex-shrink-0" dir="ltr">
+                              {site.responseTimeMs}ms
+                            </span>
                           )}
                         </div>
                         <div className="text-sm font-semibold truncate leading-tight" title={site.name}>
@@ -956,10 +1025,7 @@ export default function Dashboard() {
                         <div className="text-xs text-muted-foreground truncate mt-0.5" dir="ltr" title={site.host}>
                           {site.host}
                         </div>
-                        <div className="text-xs font-mono text-muted-foreground mt-1.5" dir="ltr">
-                          {site.responseTimeMs != null ? `${site.responseTimeMs}ms` : "\u00a0"}
-                        </div>
-                        <div className="h-4 mt-0.5 overflow-hidden">
+                        <div className="h-4 mt-1 overflow-hidden">
                           {cause.label ? (
                             <TooltipProvider>
                               <Tooltip>
@@ -1091,7 +1157,17 @@ export default function Dashboard() {
                               aria-label={`Select ${site.name}`}
                             />
                           </TableCell>
-                          <TableCell className="font-medium">{site.name}</TableCell>
+                          <TableCell className="font-medium">
+                            <div className="flex items-center gap-2">
+                              {site.name}
+                              {(site as any).monitoringPaused && (
+                                <Badge variant="outline" className="text-xs text-muted-foreground border-muted-foreground/40 gap-1 py-0 px-1.5">
+                                  <PauseCircle className="h-3 w-3" />
+                                  {t("dash.sitePausedLabel") || "Paused"}
+                                </Badge>
+                              )}
+                            </div>
+                          </TableCell>
                           <TableCell><StatusBadge status={site.overallStatus} /></TableCell>
                           <TableCell className="hidden lg:table-cell text-xs text-muted-foreground">
                             {cause.label ? (

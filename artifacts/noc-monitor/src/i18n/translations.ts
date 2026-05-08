@@ -299,6 +299,9 @@ const en: Dict = {
   "dash.rowDeleteError": "Could not delete site",
 
   // Site detail — curl diagnostic
+  "site.diag.gateways.title": "Payment Gateways",
+  "site.diag.gateways.subtitle": "Payment gateways linked to this site and their current status.",
+  "site.diag.gateways.empty": "No payment gateways are linked to this site.",
   "site.diag.curl.title": "Curl HTTP Probe",
   "site.diag.curl.subtitle": "Lightweight HTTP probe (status, redirects, content-type, server). Diagnostic only — never affects status.",
   "site.diag.curl.run": "Run Curl Check",
@@ -599,6 +602,9 @@ const en: Dict = {
   "dash.sslExpiredBadge": "Expired",
   "dash.sslInvalidBadge": "Invalid",
   "dash.sslNoData": "Not monitored",
+  "dash.sslExpiringSection": "Expiring Soon",
+  "dash.sslExpiredSection": "Expired",
+  "dash.sslInvalidSection": "Invalid Certificate",
 
   // Monitoring queue — countdown
   "queue.nextCycleIn": "Next cycle in",
@@ -938,6 +944,8 @@ const en: Dict = {
   // Audit — new filters + export
   "audit.filterSite": "Site",
   "audit.filterSitePlaceholder": "All sites",
+  "audit.filterActor": "Actor",
+  "audit.filterActorPlaceholder": "Filter by username…",
   "audit.colEntity": "Entity",
   "audit.exportText": "Export as Text",
   "audit.exporting": "Exporting…",
@@ -1042,6 +1050,7 @@ const en: Dict = {
   "gw.selectSite": "Select site…",
   "gw.noSitesAvailable": "No sites to link.",
   "gw.linkSuccess": "Site linked.",
+  "gw.linkMultipleSuccess": "{n} site(s) linked.",
   "gw.linkFailed": "Could not link site.",
   "gw.unlinkSuccess": "Site unlinked.",
   "gw.unlinkFailed": "Could not unlink site.",
@@ -1332,6 +1341,9 @@ const fa: Dict = {
   "dash.rowDeleteError": "حذف سایت ناموفق بود",
 
   // جزئیات سایت — تشخیص curl
+  "site.diag.gateways.title": "درگاه‌های پرداخت",
+  "site.diag.gateways.subtitle": "درگاه‌های پرداخت متصل به این سایت و وضعیت کنونی آن‌ها.",
+  "site.diag.gateways.empty": "هیچ درگاه پرداختی به این سایت متصل نیست.",
   "site.diag.curl.title": "بررسی HTTP با Curl",
   "site.diag.curl.subtitle": "بررسی سبک HTTP (وضعیت، Redirect، Content-Type، Server). فقط تشخیصی — هرگز روی وضعیت سایت اثر نمی‌گذارد.",
   "site.diag.curl.run": "اجرای بررسی Curl",
@@ -1631,6 +1643,9 @@ const fa: Dict = {
   "dash.sslExpiredBadge": "منقضی",
   "dash.sslInvalidBadge": "نامعتبر",
   "dash.sslNoData": "بدون مانیتورینگ",
+  "dash.sslExpiringSection": "در حال انقضا",
+  "dash.sslExpiredSection": "منقضی‌شده",
+  "dash.sslInvalidSection": "گواهی نامعتبر",
 
   // صف مانیتورینگ — شمارش معکوس
   "queue.nextCycleIn": "چرخه بعدی در",
@@ -1976,6 +1991,8 @@ const fa: Dict = {
   // لاگ حسابرسی — فیلتر جدید + صادرکردن
   "audit.filterSite": "سایت",
   "audit.filterSitePlaceholder": "همه سایت‌ها",
+  "audit.filterActor": "کاربر",
+  "audit.filterActorPlaceholder": "فیلتر بر اساس نام کاربری…",
   "audit.colEntity": "موجودیت",
   "audit.exportText": "خروجی متنی",
   "audit.exporting": "در حال صادر کردن…",
@@ -2070,6 +2087,7 @@ const fa: Dict = {
   "gw.selectSite": "انتخاب سایت…",
   "gw.noSitesAvailable": "سایتی برای اتصال وجود ندارد.",
   "gw.linkSuccess": "سایت متصل شد.",
+  "gw.linkMultipleSuccess": "{n} سایت متصل شد.",
   "gw.linkFailed": "اتصال سایت ممکن نشد.",
   "gw.unlinkSuccess": "اتصال سایت قطع شد.",
   "gw.unlinkFailed": "قطع اتصال سایت ممکن نشد.",

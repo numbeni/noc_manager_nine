@@ -579,8 +579,9 @@ function LinkSiteDialog({
   const { t } = useT();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
-  const [siteId, setSiteId] = useState("");
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [saving, setSaving] = useState(false);
+  const [siteSearch, setSiteSearch] = useState("");
 
   const { data: sites } = useQuery({
     queryKey: ["sites"],
@@ -589,20 +590,42 @@ function LinkSiteDialog({
 
   const linkedIds = new Set(linkedSites.map((s) => s.id));
   const availableSites = (sites ?? []).filter((s) => !linkedIds.has(s.id));
+  const filteredAvailable = availableSites.filter(
+    (s) => !siteSearch || s.name.toLowerCase().includes(siteSearch.toLowerCase()) || s.host.toLowerCase().includes(siteSearch.toLowerCase()),
+  );
+
+  function toggleSite(id: number) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   async function handleLink() {
-    if (!siteId) return;
+    if (selectedIds.size === 0) return;
     setSaving(true);
+    let failed = 0;
     try {
-      const res = await fetch(`/api/gateways/${gateway.id}/sites`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ siteId: parseInt(siteId) }),
-      });
-      if (!res.ok) throw new Error(await res.text());
-      toast({ title: t("gw.linkSuccess") });
-      setSiteId("");
+      await Promise.all(
+        Array.from(selectedIds).map(async (id) => {
+          const res = await fetch(`/api/gateways/${gateway.id}/sites`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ siteId: id }),
+          });
+          if (!res.ok) failed++;
+        }),
+      );
+      if (failed > 0) {
+        toast({ title: t("gw.linkFailed"), variant: "destructive" });
+      } else {
+        toast({ title: t("gw.linkMultipleSuccess").replace("{n}", String(selectedIds.size)) });
+      }
+      setSelectedIds(new Set());
+      setSiteSearch("");
       setOpen(false);
       onLinked();
     } catch {
@@ -626,7 +649,7 @@ function LinkSiteDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setSelectedIds(new Set()); setSiteSearch(""); } }}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2">
           <Link2 className="h-4 w-4" />
@@ -661,36 +684,53 @@ function LinkSiteDialog({
             </div>
           )}
 
-          {/* Add link */}
-          {availableSites.length > 0 && (
+          {/* Add link — multi-select */}
+          {availableSites.length > 0 ? (
             <div className="space-y-1.5">
               <Label>{t("gw.addLink")}</Label>
-              <div className="flex gap-2">
-                <Select value={siteId} onValueChange={setSiteId}>
-                  <SelectTrigger className="flex-1">
-                    <SelectValue placeholder={t("gw.selectSite")} />
-                  </SelectTrigger>
-                  <SelectContent position="popper" sideOffset={4} className="max-h-60 overflow-y-auto">
-                    {availableSites.map((s) => (
-                      <SelectItem key={s.id} value={String(s.id)}>
-                        {s.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button onClick={handleLink} disabled={!siteId || saving}>
-                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}
-                </Button>
+              <Input
+                placeholder={t("gw.searchPlaceholder")}
+                value={siteSearch}
+                onChange={(e) => setSiteSearch(e.target.value)}
+                className="h-8 text-sm"
+              />
+              <div className="max-h-48 overflow-y-auto rounded-md border divide-y">
+                {filteredAvailable.map((s) => (
+                  <label
+                    key={s.id}
+                    className="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-muted/50 transition-colors"
+                  >
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 rounded accent-primary"
+                      checked={selectedIds.has(s.id)}
+                      onChange={() => toggleSite(s.id)}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium truncate">{s.name}</div>
+                      <div className="text-xs text-muted-foreground truncate" dir="ltr">{s.host}</div>
+                    </div>
+                  </label>
+                ))}
+                {filteredAvailable.length === 0 && (
+                  <div className="px-3 py-4 text-sm text-muted-foreground text-center">
+                    {t("gw.noSitesAvailable")}
+                  </div>
+                )}
               </div>
             </div>
-          )}
-
-          {availableSites.length === 0 && linkedSites.length === 0 && (
+          ) : linkedSites.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("gw.noSitesAvailable")}</p>
-          )}
+          ) : null}
         </div>
-        <DialogFooter>
+        <DialogFooter className="gap-2">
           <Button variant="outline" onClick={() => setOpen(false)}>{t("gw.close")}</Button>
+          {availableSites.length > 0 && (
+            <Button onClick={handleLink} disabled={selectedIds.size === 0 || saving}>
+              {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Link2 className="h-4 w-4 mr-2" />}
+              {t("gw.addLink")} {selectedIds.size > 0 ? `(${selectedIds.size})` : ""}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -119,6 +119,8 @@ export default function AuditLogPage() {
   const [action, setAction] = useState("");
   const [result, setResult] = useState("");
   const [siteId, setSiteId] = useState("");
+  const [actor, setActor] = useState("");
+  const [actorInput, setActorInput] = useState("");
   const [sites, setSites] = useState<SiteOption[]>([]);
 
   useEffect(() => {
@@ -138,6 +140,7 @@ export default function AuditLogPage() {
       if (action) params.set("action", action);
       if (result) params.set("result", result);
       if (siteId) params.set("siteId", siteId);
+      if (actor) params.set("actorUsername", actor);
 
       const resp = await fetch(`/api/audit-logs?${params.toString()}`, {
         credentials: "include",
@@ -150,7 +153,7 @@ export default function AuditLogPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, resource, action, result, siteId]);
+  }, [page, search, resource, action, result, siteId, actor]);
 
   useEffect(() => {
     if (canView) fetchLogs();
@@ -168,6 +171,8 @@ export default function AuditLogPage() {
     setAction("");
     setResult("");
     setSiteId("");
+    setActor("");
+    setActorInput("");
     setPage(1);
   };
 
@@ -180,6 +185,7 @@ export default function AuditLogPage() {
       if (action) params.set("action", action);
       if (result) params.set("result", result);
       if (siteId) params.set("siteId", siteId);
+      if (actor) params.set("actorUsername", actor);
 
       const resp = await fetch(`/api/audit-logs?${params.toString()}`, { credentials: "include" });
       if (!resp.ok) throw new Error("Export failed");
@@ -197,7 +203,7 @@ export default function AuditLogPage() {
     }
   }
 
-  const hasFilters = search || resource || action || result || siteId;
+  const hasFilters = search || resource || action || result || siteId || actor;
 
   if (!canView) return null;
 
@@ -216,7 +222,7 @@ export default function AuditLogPage() {
           <CardTitle className="text-base">{t("audit.filters")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
             <div className="space-y-1 lg:col-span-2">
               <Label className="text-xs">{t("audit.filterSearch")}</Label>
               <div className="flex gap-2">
@@ -228,6 +234,22 @@ export default function AuditLogPage() {
                   className="h-8 text-sm"
                 />
                 <Button size="sm" variant="outline" className="h-8 px-2" onClick={handleSearch}>
+                  <Search className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs">{t("audit.filterActor")}</Label>
+              <div className="flex gap-2">
+                <Input
+                  placeholder={t("audit.filterActorPlaceholder")}
+                  value={actorInput}
+                  onChange={(e) => setActorInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") { setActor(actorInput); setPage(1); } }}
+                  className="h-8 text-sm"
+                />
+                <Button size="sm" variant="outline" className="h-8 px-2" onClick={() => { setActor(actorInput); setPage(1); }}>
                   <Search className="h-3.5 w-3.5" />
                 </Button>
               </div>

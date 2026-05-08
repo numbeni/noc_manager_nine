@@ -56,7 +56,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 
 function Router() {
   const { user } = useAuth();
-  const isAdmin = user?.role === "admin" || user?.role === "founder";
+  const isAtLeastOperator = user?.role === "admin" || user?.role === "founder" || user?.role === "operator";
 
   return (
     <Layout>
@@ -74,10 +74,10 @@ function Router() {
         <Route path="/settings" component={SettingsPage} />
         <Route path="/profile" component={ProfilePage} />
         <Route path="/users">
-          {isAdmin ? <UsersPage /> : <Redirect to="/" />}
+          {isAtLeastOperator ? <UsersPage /> : <Redirect to="/" />}
         </Route>
         <Route path="/audit-log">
-          {isAdmin ? <AuditLogPage /> : <Redirect to="/" />}
+          {isAtLeastOperator ? <AuditLogPage /> : <Redirect to="/" />}
         </Route>
         <Route path="/gateways" component={GatewaysPage} />
         <Route component={NotFound} />
